@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { SITE_CONFIG } from '../config/siteConfig';
 import { CartItem, formatRupiah } from '../data/menuData';
+import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
 import {
   OrderReceiptData,
   buildOrderWhatsAppMessage,
@@ -46,10 +47,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     null
   );
 
+  const { rendered, visible } = useAnimatedPresence(open, 240);
+
   const handleClose = useCallback(() => {
-    setOrderReceipt(null);
     onClose();
   }, [onClose]);
+
+  useEffect(() => {
+    if (!rendered) {
+      setOrderReceipt(null);
+    }
+  }, [rendered]);
 
   useEffect(() => {
     if (!open) return;
@@ -60,7 +68,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, handleClose]);
 
-  if (!open) return null;
+  if (!rendered) return null;
 
   const subtotal = items.reduce(
     (sum, item) => sum + item.unitPrice * item.quantity,
@@ -104,7 +112,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#1C120E]/68 md:bg-[#1C120E]/55 md:backdrop-blur-xs overflow-hidden"
+      className={`fixed inset-0 z-50 flex justify-end bg-[#1C120E]/68 md:bg-[#1C120E]/55 md:backdrop-blur-xs overflow-hidden transition-opacity duration-220 ease-out ${
+        visible ? 'opacity-100' : 'opacity-0 pointer-events-none'
+      }`}
       role="dialog"
       aria-modal="true"
       aria-label="Keranjang Belanja Sakura Coffee"
@@ -112,7 +122,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         if (e.target === e.currentTarget) handleClose();
       }}
     >
-      <div className="w-full max-w-md h-[100dvh] bg-[#FAF6F1] border-l border-[#E4D6C8] shadow-2xl flex flex-col overflow-hidden">
+      <div
+        className={`w-full max-w-md h-[100dvh] bg-[#FAF6F1] border-l border-[#E4D6C8] shadow-2xl flex flex-col overflow-hidden transition-transform ${
+          visible
+            ? 'duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] translate-x-0'
+            : 'duration-220 ease-in translate-x-full'
+        }`}
+      >
         {/* Drawer Header */}
         <div className="shrink-0 px-5 sm:px-6 py-4 sm:py-5 border-b border-[#E7DACB] flex items-center justify-between gap-3">
           <div className="min-w-0">
@@ -136,8 +152,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         {/* Drawer Body */}
         <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain px-5 sm:px-6 py-5">
           {orderReceipt ? (
-            <div className="py-6 text-center space-y-4">
-              <div className="w-14 h-14 mx-auto rounded-full bg-[#EBF3E8] text-[#3B6B32] flex items-center justify-center">
+            <div className="py-6 text-center space-y-4 animate-popup-content">
+              <div className="w-14 h-14 mx-auto rounded-full bg-[#EBF3E8] text-[#3B6B32] flex items-center justify-center animate-badge-pop">
                 <CheckCircle2 className="w-7 h-7" />
               </div>
               <div className="space-y-1">

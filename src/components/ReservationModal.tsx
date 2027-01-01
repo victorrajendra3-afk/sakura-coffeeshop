@@ -9,6 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import { SITE_CONFIG } from '../config/siteConfig';
+import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
 import { formatDateIndonesia, getLocalDateString } from '../utils/date';
 import {
   ReservationConfirmationData,
@@ -60,10 +61,17 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
   const [confirmation, setConfirmation] =
     useState<ReservationConfirmationData | null>(null);
 
+  const { rendered, visible } = useAnimatedPresence(open, 220);
+
   const resetAndClose = useCallback(() => {
-    setConfirmation(null);
     onClose();
   }, [onClose]);
+
+  useEffect(() => {
+    if (!rendered) {
+      setConfirmation(null);
+    }
+  }, [rendered]);
 
   useEffect(() => {
     if (!open) return;
@@ -77,7 +85,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, resetAndClose]);
 
-  if (!open) return null;
+  if (!rendered) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -100,7 +108,9 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 bg-[#1C120E]/74 md:bg-[#1C120E]/60 md:backdrop-blur-sm overflow-hidden"
+      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 bg-[#1C120E]/74 md:bg-[#1C120E]/60 md:backdrop-blur-sm overflow-hidden transition-opacity duration-200 ease-out ${
+        visible ? 'opacity-100' : 'opacity-0 pointer-events-none'
+      }`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="reservation-modal-title"
@@ -108,7 +118,13 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
         if (e.target === e.currentTarget) resetAndClose();
       }}
     >
-      <div className="w-full sm:max-w-xl max-h-[92dvh] sm:max-h-[88dvh] rounded-t-3xl sm:rounded-2xl bg-[#FAF6F1] border-t sm:border border-[#E4D6C8] shadow-2xl flex flex-col overflow-hidden">
+      <div
+        className={`w-full sm:max-w-xl max-h-[92dvh] sm:max-h-[88dvh] rounded-t-3xl sm:rounded-2xl bg-[#FAF6F1] border-t sm:border border-[#E4D6C8] shadow-2xl flex flex-col overflow-hidden transition-[transform,opacity] ${
+          visible
+            ? 'duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] translate-y-0 sm:scale-100 opacity-100'
+            : 'duration-200 ease-in translate-y-full sm:translate-y-5 sm:scale-[0.95] opacity-90 sm:opacity-0'
+        }`}
+      >
         {/* Pinned Header */}
         <div className="shrink-0 px-5 sm:px-6 pt-3 sm:pt-5 pb-4 border-b border-[#E7DACB] bg-[#FAF6F1]">
           <div
@@ -149,8 +165,8 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
         {/* Scrollable Body */}
         <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain px-5 sm:px-6 py-5">
           {confirmation ? (
-            <div className="py-3 text-center space-y-5">
-              <div className="w-14 h-14 mx-auto rounded-full bg-[#EBF3E8] text-[#3B6B32] flex items-center justify-center">
+            <div className="py-3 text-center space-y-5 animate-popup-content">
+              <div className="w-14 h-14 mx-auto rounded-full bg-[#EBF3E8] text-[#3B6B32] flex items-center justify-center animate-badge-pop">
                 <CheckCircle2 className="w-7 h-7" />
               </div>
               <div className="space-y-1">

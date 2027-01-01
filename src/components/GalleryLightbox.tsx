@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Calendar,
   ChevronLeft,
@@ -14,6 +14,7 @@ import {
   SIGNATURE_DRINKS,
   formatRupiah,
 } from '../data/menuData';
+import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
 
 interface GalleryLightboxProps {
   items: GalleryItem[];
@@ -32,6 +33,16 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
   onOrderDrink,
   onOpenReservation,
 }) => {
+  const [displayIndex, setDisplayIndex] = useState<number>(activeIndex ?? 0);
+  const isOpen = activeIndex !== null;
+  const { rendered, visible } = useAnimatedPresence(isOpen, 220);
+
+  useEffect(() => {
+    if (activeIndex !== null) {
+      setDisplayIndex(activeIndex);
+    }
+  }, [activeIndex]);
+
   useEffect(() => {
     if (activeIndex === null) return;
     const onKey = (e: KeyboardEvent) => {
@@ -47,8 +58,9 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [activeIndex, items.length, onChangeIndex, onClose]);
 
-  if (activeIndex === null) return null;
-  const activeItem = items[activeIndex];
+  if (!rendered) return null;
+  const currentIdx = activeIndex ?? displayIndex;
+  const activeItem = items[currentIdx];
   if (!activeItem) return null;
 
   const linkedDrink = activeItem.drinkId
@@ -57,7 +69,9 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 bg-[#18100C]/82 md:bg-[#18100C]/75 md:backdrop-blur-sm overflow-hidden"
+      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 bg-[#18100C]/82 md:bg-[#18100C]/75 md:backdrop-blur-sm overflow-hidden transition-opacity duration-200 ease-out ${
+        visible ? 'opacity-100' : 'opacity-0 pointer-events-none'
+      }`}
       role="dialog"
       aria-modal="true"
       aria-label={`Deskripsi ${linkedDrink ? linkedDrink.name : activeItem.title}`}
@@ -65,7 +79,13 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full sm:max-w-2xl max-h-[92dvh] sm:max-h-[88dvh] rounded-t-3xl sm:rounded-2xl overflow-hidden bg-[#FAF6F1] border-t sm:border border-[#E4D6C8] shadow-2xl flex flex-col">
+      <div
+        className={`w-full sm:max-w-2xl max-h-[92dvh] sm:max-h-[88dvh] rounded-t-3xl sm:rounded-2xl overflow-hidden bg-[#FAF6F1] border-t sm:border border-[#E4D6C8] shadow-2xl flex flex-col transition-[transform,opacity] ${
+          visible
+            ? 'duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] translate-y-0 sm:scale-100 opacity-100'
+            : 'duration-200 ease-in translate-y-full sm:translate-y-5 sm:scale-[0.95] opacity-90 sm:opacity-0'
+        }`}
+      >
         {/* Pinned Header */}
         <div className="shrink-0 px-5 pt-3 sm:pt-4 pb-3 border-b border-[#EAE0D5] bg-[#FAF6F1]">
           <div
@@ -81,7 +101,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
                 ·
               </span>
               <span className="text-xs text-[#7B6253] tabular-nums shrink-0">
-                {activeIndex + 1} / {items.length}
+                {currentIdx + 1} / {items.length}
               </span>
             </div>
             <button
@@ -98,27 +118,28 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
         {/* Scrollable Content: Photo + Drink/Space Description */}
         <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain">
           {/* Photo Stage with Prev/Next */}
-          <div className="relative aspect-[4/3] sm:aspect-[16/10] bg-[#1E1410]">
+          <div className="relative aspect-[4/3] sm:aspect-[16/10] bg-[#1E1410] overflow-hidden">
             <img
+              key={activeItem.id}
               src={activeItem.image}
               alt={linkedDrink ? linkedDrink.name : activeItem.title}
               decoding="async"
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover animate-gallery-photo"
             />
             <button
               type="button"
               onClick={() =>
-                onChangeIndex((activeIndex - 1 + items.length) % items.length)
+                onChangeIndex((currentIdx - 1 + items.length) % items.length)
               }
-              className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 inline-flex items-center justify-center rounded-full bg-[#1C120E]/72 text-[#FAF6F1] hover:bg-[#FAF6F1] hover:text-[#2A1D17] transition-colors cursor-pointer"
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 inline-flex items-center justify-center rounded-full bg-[#1C120E]/72 text-[#FAF6F1] hover:bg-[#FAF6F1] hover:text-[#2A1D17] active:scale-95 transition-all cursor-pointer"
               aria-label="Foto sebelumnya"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
             <button
               type="button"
-              onClick={() => onChangeIndex((activeIndex + 1) % items.length)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 inline-flex items-center justify-center rounded-full bg-[#1C120E]/72 text-[#FAF6F1] hover:bg-[#FAF6F1] hover:text-[#2A1D17] transition-colors cursor-pointer"
+              onClick={() => onChangeIndex((currentIdx + 1) % items.length)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 inline-flex items-center justify-center rounded-full bg-[#1C120E]/72 text-[#FAF6F1] hover:bg-[#FAF6F1] hover:text-[#2A1D17] active:scale-95 transition-all cursor-pointer"
               aria-label="Foto berikutnya"
             >
               <ChevronRight className="w-5 h-5" />
@@ -132,8 +153,8 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
                   type="button"
                   onClick={() => onChangeIndex(idx)}
                   aria-label={`Pilih foto ${idx + 1}`}
-                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                    idx === activeIndex
+                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                    idx === currentIdx
                       ? 'w-5 bg-[#FAF6F1]'
                       : 'w-1.5 bg-[#FAF6F1]/45'
                   }`}
@@ -143,11 +164,16 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
           </div>
 
           {/* Description Body */}
-          <div className="p-5 sm:p-6 space-y-3.5">
+          <div
+            key={`desc-${activeItem.id}`}
+            className="p-5 sm:p-6 space-y-3.5 animate-popup-content"
+          >
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
                 <p className="text-xs text-[#7D6354]">
-                  {linkedDrink ? linkedDrink.japaneseName : activeItem.japaneseTitle}
+                  {linkedDrink
+                    ? linkedDrink.japaneseName
+                    : activeItem.japaneseTitle}
                 </p>
                 <h3 className="font-serif text-2xl font-bold text-[#2A1D17] mt-0.5 leading-snug">
                   {linkedDrink ? linkedDrink.name : activeItem.title}
@@ -202,7 +228,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
                 onClose();
                 onOrderDrink(linkedDrink);
               }}
-              className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#2A1D17] hover:bg-[#3F2C23] text-[#FAF6F1] text-sm font-semibold transition-colors cursor-pointer"
+              className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#2A1D17] hover:bg-[#3F2C23] active:scale-[0.98] text-[#FAF6F1] text-sm font-semibold transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Pesan Minuman Ini</span>
@@ -215,7 +241,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
                   onClose();
                   onOpenReservation();
                 }}
-                className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#B83B33] hover:bg-[#962E27] text-[#FAF6F1] text-sm font-semibold transition-colors cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#B83B33] hover:bg-[#962E27] active:scale-[0.98] text-[#FAF6F1] text-sm font-semibold transition-all cursor-pointer"
               >
                 <Calendar className="w-4 h-4" />
                 <span>Reservasi Meja</span>
@@ -225,7 +251,7 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-3 rounded-xl bg-[#EFE6DC] hover:bg-[#E5D7C8] text-[#2A1D17] text-sm font-semibold transition-colors cursor-pointer"
+            className="px-4 py-3 rounded-xl bg-[#EFE6DC] hover:bg-[#E5D7C8] active:scale-[0.98] text-[#2A1D17] text-sm font-semibold transition-all cursor-pointer"
           >
             Tutup
           </button>

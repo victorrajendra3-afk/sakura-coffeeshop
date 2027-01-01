@@ -80,7 +80,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <nav
           id="mobile-nav-menu"
           aria-label="Navigasi seluler"
-          className="md:hidden bg-[#FAF6F1] border-b border-[#E5D7C8] px-6 py-4 space-y-2 shadow-lg"
+          className="md:hidden bg-[#FAF6F1] border-b border-[#E5D7C8] px-6 py-4 space-y-2 shadow-lg animate-popup-content"
         >
           {NAV_LINKS.map((link) => (
             <a

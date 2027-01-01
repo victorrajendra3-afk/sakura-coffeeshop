@@ -111,9 +111,9 @@ export const MobileReserveView: React.FC = () => {
 
       {confirmation ? (
         /* Japanese Boarding-Pass Style Confirmation Ticket */
-        <div className="rounded-2xl bg-[#FFFDF9] border border-[#E4D6C8] p-5 space-y-5 shadow-xs">
+        <div className="rounded-2xl bg-[#FFFDF9] border border-[#E4D6C8] p-5 space-y-5 shadow-xs animate-popup-content">
           <div className="text-center space-y-2">
-            <div className="w-12 h-12 mx-auto rounded-full bg-[#EBF3E8] text-[#3B6B32] flex items-center justify-center">
+            <div className="w-12 h-12 mx-auto rounded-full bg-[#EBF3E8] text-[#3B6B32] flex items-center justify-center animate-badge-pop">
               <CheckCircle2 className="w-6 h-6" />
             </div>
             <p className="text-xs font-semibold text-[#7B6253]">

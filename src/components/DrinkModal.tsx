@@ -6,6 +6,7 @@ import {
   EXTRA_OPTIONS,
   formatRupiah,
 } from '../data/menuData';
+import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
 import { isCoarsePointerDevice, triggerGlassRecoil } from '../utils/motion';
 import {
   DrinkSplashOverlay,
@@ -46,6 +47,7 @@ export const DrinkModal: React.FC<DrinkModalProps> = ({
   onClose,
   onAddToCart,
 }) => {
+  const [displayDrink, setDisplayDrink] = useState<DrinkItem | null>(drink);
   const [size, setSize] = useState<'Regular' | 'Large'>('Regular');
   const [ice, setIce] = useState<CartCustomization['ice']>('Normal Ice');
   const [sugar, setSugar] = useState<CartCustomization['sugar']>('Normal 100%');
@@ -59,6 +61,9 @@ export const DrinkModal: React.FC<DrinkModalProps> = ({
   }>({ nonce: 0, kind: 'default' });
   const recoilRef = useRef<HTMLDivElement | null>(null);
 
+  const isOpen = drink !== null;
+  const { rendered, visible } = useAnimatedPresence(isOpen, 220);
+
   const triggerBurst = useCallback((kind: SplashEffectKind) => {
     setSplashBurst((prev) => ({ nonce: prev.nonce + 1, kind }));
   }, []);
@@ -69,6 +74,7 @@ export const DrinkModal: React.FC<DrinkModalProps> = ({
 
   useEffect(() => {
     if (!drink) return;
+    setDisplayDrink(drink);
     setSize('Regular');
     setIce('Normal Ice');
     setSugar('Normal 100%');
@@ -77,9 +83,10 @@ export const DrinkModal: React.FC<DrinkModalProps> = ({
     setSpinPreview(!isCoarsePointerDevice());
     setPreviewHovered(false);
 
+    // Mulai tuangan setelah pop-up selesai meluncur naik agar transisi tetap mulus 60fps
     const openPourTimer = window.setTimeout(() => {
       setSplashBurst((prev) => ({ nonce: prev.nonce + 1, kind: 'default' }));
-    }, 90);
+    }, 220);
 
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -91,14 +98,14 @@ export const DrinkModal: React.FC<DrinkModalProps> = ({
     };
   }, [drink, onClose]);
 
-  if (!drink) return null;
+  if (!rendered || !displayDrink) return null;
 
   const sizeUpcharge = size === 'Large' ? 6000 : 0;
   const extrasTotal = selectedExtras.reduce((sum, id) => {
     const found = EXTRA_OPTIONS.find((o) => o.id === id);
     return sum + (found ? found.price : 0);
   }, 0);
-  const unitPrice = drink.price + sizeUpcharge + extrasTotal;
+  const unitPrice = displayDrink.price + sizeUpcharge + extrasTotal;
   const totalPrice = unitPrice * quantity;
 
   const handleSelectIce = (opt: CartCustomization['ice']) => {
@@ -137,7 +144,7 @@ export const DrinkModal: React.FC<DrinkModalProps> = ({
       .filter((v): v is string => Boolean(v));
 
     onAddToCart(
-      drink,
+      displayDrink,
       quantity,
       { size, ice, sugar, extras: extraLabels },
       unitPrice
@@ -147,15 +154,23 @@ export const DrinkModal: React.FC<DrinkModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end md:items-center justify-center p-0 md:p-6 bg-[#1C120E]/74 md:bg-[#1C120E]/60 md:backdrop-blur-sm overflow-hidden"
+      className={`fixed inset-0 z-50 flex items-end md:items-center justify-center p-0 md:p-6 bg-[#1C120E]/74 md:bg-[#1C120E]/60 md:backdrop-blur-sm overflow-hidden transition-opacity duration-200 ease-out ${
+        visible ? 'opacity-100' : 'opacity-0 pointer-events-none'
+      }`}
       role="dialog"
       aria-modal="true"
-      aria-label={`Pesan dan atur ${drink.name}`}
+      aria-label={`Pesan dan atur ${displayDrink.name}`}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full md:max-w-3xl max-h-[92dvh] md:max-h-[86dvh] rounded-t-3xl md:rounded-2xl bg-[#FAF6F1] border-t md:border border-[#E5D7C8] shadow-2xl flex flex-col md:flex-row overflow-hidden">
+      <div
+        className={`w-full md:max-w-3xl max-h-[92dvh] md:max-h-[86dvh] rounded-t-3xl md:rounded-2xl bg-[#FAF6F1] border-t md:border border-[#E5D7C8] shadow-2xl flex flex-col md:flex-row overflow-hidden transition-[transform,opacity] ${
+          visible
+            ? 'duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] translate-y-0 md:scale-100 opacity-100'
+            : 'duration-200 ease-in translate-y-full md:translate-y-5 md:scale-[0.95] opacity-90 md:opacity-0'
+        }`}
+      >
         {/* Pinned Mobile Top Header */}
         <div className="md:hidden shrink-0 px-5 pt-3 pb-3 border-b border-[#E7DACB] bg-[#FAF6F1]">
           <div
@@ -165,10 +180,10 @@ export const DrinkModal: React.FC<DrinkModalProps> = ({
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-[11px] text-[#7B6253] truncate">
-                {drink.categoryLabel} · {drink.japaneseName}
+                {displayDrink.categoryLabel} · {displayDrink.japaneseName}
               </p>
               <h3 className="font-serif text-lg font-bold text-[#2A1D17] truncate">
-                {drink.name}
+                {displayDrink.name}
               </h3>
             </div>
             <button
@@ -195,7 +210,7 @@ export const DrinkModal: React.FC<DrinkModalProps> = ({
               if (e.pointerType !== 'mouse') return;
               setPreviewHovered(false);
             }}
-            aria-label={`Putar ulang animasi tuang ${drink.name}`}
+            aria-label={`Putar ulang animasi tuang ${displayDrink.name}`}
             className="relative w-24 h-24 sm:w-28 sm:h-28 md:w-56 md:h-56 shrink-0 flex items-center justify-center rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B83B33]"
           >
             <div
@@ -206,15 +221,16 @@ export const DrinkModal: React.FC<DrinkModalProps> = ({
               <div className="w-full h-full rounded-full overflow-hidden bg-[#F6EFE7] relative">
                 <div ref={recoilRef} className="w-full h-full">
                   <img
-                    src={drink.image}
-                    alt={drink.name}
+                    src={displayDrink.image}
+                    alt={displayDrink.name}
                     decoding="async"
                     className="w-full h-full object-cover scale-105"
                   />
                 </div>
                 <DrinkSplashOverlay
-                  drinkId={drink.id}
+                  drinkId={displayDrink.id}
                   active={previewHovered}
+                  paused={!isOpen}
                   hoverKind={modalHoverKind}
                   burstNonce={splashBurst.nonce}
                   burstKind={splashBurst.kind}
@@ -233,13 +249,13 @@ export const DrinkModal: React.FC<DrinkModalProps> = ({
 
           <div className="min-w-0 flex-1 md:flex-none md:mt-5 text-left md:text-center space-y-1">
             <p className="md:hidden text-xs text-[#5C483D] leading-snug line-clamp-2">
-              {drink.shortNote}
+              {displayDrink.shortNote}
             </p>
             <p className="text-[11px] md:text-xs text-[#7B6253] truncate md:whitespace-normal">
-              {drink.origin}
+              {displayDrink.origin}
             </p>
             <p className="text-[11px] md:text-xs text-[#7B6253] tabular-nums">
-              {drink.calories} ·{' '}
+              {displayDrink.calories} ·{' '}
               <span className="text-[#966C57]">Ketuk gelas untuk tuang</span>
             </p>
           </div>
@@ -251,15 +267,15 @@ export const DrinkModal: React.FC<DrinkModalProps> = ({
           <div className="hidden md:flex shrink-0 items-start justify-between gap-4 px-7 pt-6 pb-4 border-b border-[#EAE0D5]">
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-xs text-[#7B6253]">
-                <span>{drink.categoryLabel}</span>
+                <span>{displayDrink.categoryLabel}</span>
                 <span aria-hidden="true">·</span>
-                <span>{drink.japaneseName}</span>
+                <span>{displayDrink.japaneseName}</span>
               </div>
               <h3
                 id="drink-modal-title"
                 className="font-serif text-2xl font-bold text-[#2A1D17] mt-1"
               >
-                {drink.name}
+                {displayDrink.name}
               </h3>
             </div>
             <button
@@ -275,7 +291,7 @@ export const DrinkModal: React.FC<DrinkModalProps> = ({
           {/* Scrollable Customization Options */}
           <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain px-5 md:px-7 py-4 md:py-5 space-y-4">
             <p className="hidden md:block text-sm text-[#5C483D] leading-relaxed">
-              {drink.description}
+              {displayDrink.description}
             </p>
 
             {/* Size */}
