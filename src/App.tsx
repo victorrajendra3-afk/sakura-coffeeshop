@@ -237,6 +237,8 @@ export default function App() {
         activeIndex={lightboxIndex}
         onClose={() => setLightboxIndex(null)}
         onChangeIndex={setLightboxIndex}
+        onOrderDrink={setCustomizingDrink}
+        onOpenReservation={() => setReservationOpen(true)}
       />
 
       <Toast

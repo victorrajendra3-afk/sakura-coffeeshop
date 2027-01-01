@@ -1,12 +1,27 @@
 import React, { useEffect } from 'react';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { GalleryItem } from '../data/menuData';
+import {
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Flame,
+  Plus,
+  Sparkles,
+  X,
+} from 'lucide-react';
+import {
+  DrinkItem,
+  GalleryItem,
+  SIGNATURE_DRINKS,
+  formatRupiah,
+} from '../data/menuData';
 
 interface GalleryLightboxProps {
   items: GalleryItem[];
   activeIndex: number | null;
   onClose: () => void;
   onChangeIndex: (index: number) => void;
+  onOrderDrink?: (drink: DrinkItem) => void;
+  onOpenReservation?: () => void;
 }
 
 export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
@@ -14,6 +29,8 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
   activeIndex,
   onClose,
   onChangeIndex,
+  onOrderDrink,
+  onOpenReservation,
 }) => {
   useEffect(() => {
     if (activeIndex === null) return;
@@ -34,76 +51,184 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
   const activeItem = items[activeIndex];
   if (!activeItem) return null;
 
+  const linkedDrink = activeItem.drinkId
+    ? SIGNATURE_DRINKS.find((d) => d.id === activeItem.drinkId) ?? null
+    : null;
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#18100C]/90 md:bg-[#18100C]/85 md:backdrop-blur-sm overflow-hidden"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 bg-[#18100C]/82 md:bg-[#18100C]/75 md:backdrop-blur-sm overflow-hidden"
       role="dialog"
       aria-modal="true"
-      aria-label="Galeri Foto Sakura Coffee"
+      aria-label={`Deskripsi ${linkedDrink ? linkedDrink.name : activeItem.title}`}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-3xl max-h-[90dvh] rounded-2xl overflow-hidden bg-[#241813] border border-[#443127] shadow-2xl flex flex-col">
+      <div className="w-full sm:max-w-2xl max-h-[92dvh] sm:max-h-[88dvh] rounded-t-3xl sm:rounded-2xl overflow-hidden bg-[#FAF6F1] border-t sm:border border-[#E4D6C8] shadow-2xl flex flex-col">
         {/* Pinned Header */}
-        <div className="shrink-0 px-4 sm:px-5 py-3 border-b border-[#3A2921] flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="text-xs text-[#F2B5C4] truncate">
-              {activeItem.japaneseTitle}
-            </span>
-            <span aria-hidden="true" className="text-[#6F5648]">
-              ·
-            </span>
-            <span className="text-xs text-[#B9A493] tabular-nums shrink-0">
-              {activeIndex + 1} / {items.length}
-            </span>
+        <div className="shrink-0 px-5 pt-3 sm:pt-4 pb-3 border-b border-[#EAE0D5] bg-[#FAF6F1]">
+          <div
+            className="sm:hidden w-10 h-1 rounded-full bg-[#D9C8B8] mx-auto mb-2.5"
+            aria-hidden="true"
+          />
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-xs font-semibold text-[#B83B33] truncate">
+                {activeItem.tag ?? activeItem.japaneseTitle}
+              </span>
+              <span aria-hidden="true" className="text-[#CBB5A2]">
+                ·
+              </span>
+              <span className="text-xs text-[#7B6253] tabular-nums shrink-0">
+                {activeIndex + 1} / {items.length}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded-full bg-[#F3ECE3] text-[#2A1D17] hover:bg-[#2A1D17] hover:text-[#FAF6F1] transition-colors cursor-pointer"
+              aria-label="Tutup deskripsi"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
+        </div>
+
+        {/* Scrollable Content: Photo + Drink/Space Description */}
+        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain">
+          {/* Photo Stage with Prev/Next */}
+          <div className="relative aspect-[4/3] sm:aspect-[16/10] bg-[#1E1410]">
+            <img
+              src={activeItem.image}
+              alt={linkedDrink ? linkedDrink.name : activeItem.title}
+              decoding="async"
+              className="w-full h-full object-cover"
+            />
+            <button
+              type="button"
+              onClick={() =>
+                onChangeIndex((activeIndex - 1 + items.length) % items.length)
+              }
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 inline-flex items-center justify-center rounded-full bg-[#1C120E]/72 text-[#FAF6F1] hover:bg-[#FAF6F1] hover:text-[#2A1D17] transition-colors cursor-pointer"
+              aria-label="Foto sebelumnya"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeIndex((activeIndex + 1) % items.length)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 inline-flex items-center justify-center rounded-full bg-[#1C120E]/72 text-[#FAF6F1] hover:bg-[#FAF6F1] hover:text-[#2A1D17] transition-colors cursor-pointer"
+              aria-label="Foto berikutnya"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+
+            {/* Indicator Dots */}
+            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1C120E]/55">
+              {items.map((item, idx) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onChangeIndex(idx)}
+                  aria-label={`Pilih foto ${idx + 1}`}
+                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                    idx === activeIndex
+                      ? 'w-5 bg-[#FAF6F1]'
+                      : 'w-1.5 bg-[#FAF6F1]/45'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Description Body */}
+          <div className="p-5 sm:p-6 space-y-3.5">
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <p className="text-xs text-[#7D6354]">
+                  {linkedDrink ? linkedDrink.japaneseName : activeItem.japaneseTitle}
+                </p>
+                <h3 className="font-serif text-2xl font-bold text-[#2A1D17] mt-0.5 leading-snug">
+                  {linkedDrink ? linkedDrink.name : activeItem.title}
+                </h3>
+              </div>
+
+              {linkedDrink && (
+                <span className="shrink-0 text-base sm:text-lg font-bold text-[#B83B33] tabular-nums pt-1">
+                  {formatRupiah(linkedDrink.price)}
+                </span>
+              )}
+            </div>
+
+            <p className="text-sm text-[#4E3B31] leading-relaxed">
+              {linkedDrink ? linkedDrink.description : activeItem.caption}
+            </p>
+
+            {linkedDrink ? (
+              <div className="pt-1 flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F3ECE3] text-xs font-medium text-[#4A362C]">
+                  <Sparkles className="w-3.5 h-3.5 text-[#B83B33]" />
+                  <span>{linkedDrink.origin}</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F3ECE3] text-xs font-medium text-[#4A362C] tabular-nums">
+                  <Flame className="w-3.5 h-3.5 text-[#B83B33]" />
+                  <span>{linkedDrink.calories}</span>
+                </span>
+              </div>
+            ) : (
+              activeItem.highlights && (
+                <div className="pt-1 flex flex-wrap items-center gap-2">
+                  {activeItem.highlights.map((chip) => (
+                    <span
+                      key={chip}
+                      className="px-3 py-1.5 rounded-xl bg-[#F3ECE3] text-xs font-medium text-[#4A362C]"
+                    >
+                      {chip}
+                    </span>
+                  ))}
+                </div>
+              )
+            )}
+          </div>
+        </div>
+
+        {/* Pinned Footer CTA */}
+        <div className="shrink-0 px-5 sm:px-6 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t border-[#E7DACB] bg-[#F6EFE7] flex items-center gap-2.5">
+          {linkedDrink && onOrderDrink ? (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOrderDrink(linkedDrink);
+              }}
+              className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#2A1D17] hover:bg-[#3F2C23] text-[#FAF6F1] text-sm font-semibold transition-colors cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Pesan Minuman Ini</span>
+            </button>
+          ) : (
+            onOpenReservation && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenReservation();
+                }}
+                className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#B83B33] hover:bg-[#962E27] text-[#FAF6F1] text-sm font-semibold transition-colors cursor-pointer"
+              >
+                <Calendar className="w-4 h-4" />
+                <span>Reservasi Meja</span>
+              </button>
+            )
+          )}
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-full bg-[#36251D] text-[#FAF6F1] hover:bg-[#FAF6F1] hover:text-[#2A1D17] transition-colors cursor-pointer"
-            aria-label="Tutup galeri"
+            className="px-4 py-3 rounded-xl bg-[#EFE6DC] hover:bg-[#E5D7C8] text-[#2A1D17] text-sm font-semibold transition-colors cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            Tutup
           </button>
-        </div>
-
-        {/* Image Stage */}
-        <div className="relative aspect-[4/3] sm:aspect-[16/10] shrink-0 bg-[#18100C]">
-          <img
-            src={activeItem.image}
-            alt={activeItem.title}
-            decoding="async"
-            className="w-full h-full object-cover"
-          />
-          <button
-            type="button"
-            onClick={() =>
-              onChangeIndex((activeIndex - 1 + items.length) % items.length)
-            }
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 inline-flex items-center justify-center rounded-full bg-[#1C120E]/75 text-[#FAF6F1] hover:bg-[#FAF6F1] hover:text-[#2A1D17] transition-colors cursor-pointer"
-            aria-label="Foto sebelumnya"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => onChangeIndex((activeIndex + 1) % items.length)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 inline-flex items-center justify-center rounded-full bg-[#1C120E]/75 text-[#FAF6F1] hover:bg-[#FAF6F1] hover:text-[#2A1D17] transition-colors cursor-pointer"
-            aria-label="Foto berikutnya"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Caption */}
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 text-[#FAF6F1]">
-          <h3 className="font-serif text-lg sm:text-xl font-bold">
-            {activeItem.title}
-          </h3>
-          <p className="text-xs sm:text-sm text-[#D6C6B8] mt-1 leading-relaxed">
-            {activeItem.caption}
-          </p>
         </div>
       </div>
     </div>

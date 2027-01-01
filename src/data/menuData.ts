@@ -56,6 +56,12 @@ export interface GalleryItem {
   japaneseTitle: string;
   caption: string;
   image: string;
+  /** ID minuman di SIGNATURE_DRINKS jika foto ini merupakan minuman */
+  drinkId?: string;
+  /** Label kategori singkat untuk pop-up */
+  tag?: string;
+  /** Sorotan detail tambahan untuk pop-up (mis. suasana ruangan) */
+  highlights?: string[];
   aspect?: string;
 }
 
@@ -191,30 +197,38 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     id: 'gal-interior',
     title: 'Ruang Kayu Hinoki & Lentera',
     japaneseTitle: '檜の空間',
+    tag: 'Suasana Kedai',
     caption:
-      'Interior bernuansa kissaten Kyoto dengan kayu hinoki alami, pintu shoji hangat, dan cahaya sore yang menenangkan.',
+      'Interior bernuansa kissaten Kyoto dengan kayu hinoki alami, pintu shoji hangat, pencahayaan alami yang tenang, dan akustik lembut untuk bersantai maupun bekerja fokus.',
+    highlights: ['Kayu Hinoki Alami', 'Sudut Tatami', 'Wi-Fi Cepat'],
     image: CAFE_INTERIOR_IMAGE,
   },
   {
     id: 'gal-sakura',
+    drinkId: 'iced-sakura-latte',
     title: 'Sakura Bloom Signature',
     japaneseTitle: '桜の香り',
+    tag: 'Signature · Non-Kafein',
     caption:
       'Iced Sakura Latte dengan taburan kelopak bunga sakura dan gradasi stroberi susu yang lembut.',
     image: sakuraLatteImg,
   },
   {
     id: 'gal-matcha',
+    drinkId: 'matcha-latte',
     title: 'Ritual Matcha Uji',
     japaneseTitle: '宇治抹茶の儀式',
+    tag: 'Ceremonial Matcha',
     caption:
       'Matcha ceremonial hijau zamrud yang dikocok segar setiap pesanan untuk rasa umami yang autentik.',
     image: matchaLatteImg,
   },
   {
     id: 'gal-caramel',
+    drinkId: 'caramel-macchiato',
     title: 'Tuangan Espresso & Karamel',
     japaneseTitle: '琥珀の一杯',
+    tag: 'Terlaris · Espresso',
     caption:
       'Pusaran espresso hangat yang bertemu susu dingin dan karamel buatan rumah dalam gelas kristal.',
     image: caramelMacchiatoImg,

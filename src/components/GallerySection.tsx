@@ -44,8 +44,8 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => onOpenLightbox(idx)}
-                  className="group relative aspect-[4/3] rounded-xl overflow-hidden bg-[#F3ECE3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B83B33] cursor-pointer"
-                  aria-label={`Perbesar foto ${item.title}`}
+                  className="group relative aspect-[4/3] rounded-xl overflow-hidden bg-[#F3ECE3] border border-[#EFE5DA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B83B33] cursor-pointer"
+                  aria-label={`Lihat deskripsi ${item.title}`}
                 >
                   <img
                     src={item.image}
@@ -54,11 +54,6 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
                     decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#1E1410]/65 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-2.5 text-left">
-                    <span className="text-[11px] font-medium text-[#FAF6F1] leading-tight">
-                      {item.title}
-                    </span>
-                  </div>
                 </button>
               ))}
             </div>
